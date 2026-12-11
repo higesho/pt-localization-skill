@@ -16,13 +16,14 @@ A guide for turning English PC games into Portuguese with a patch. It was derive
 5. **Every menu item keeps a working hotkey.** Reassign keys from letters of the translated label, unique within each menu, and avoid accented letters as keys. Before release, press every key of every menu in the real game, and finish character creation.
 6. **Never print riddle answers outright.** Offer multiple choice with plausible decoys plus "type it yourself". Manual-lookup copy protection is the opposite: showing the answer is fine. If the shipped build already accepts any answer, nothing is needed; check the comparison first.
 7. **Pick the variant deliberately.** Decide per project whether the output is pt-BR, pt-PT or both, keep variant columns in the glossary, and never mix variants or registers (tu/você) inside one text. State the variant in the readme.
-8. **Treat text expansion as a first-class problem.** Portuguese usually runs 20–35% longer than English. Give the translator per-string limits, detect overflow automatically, and prefer relocating strings over truncating them.
+8. **Treat text expansion as a first-class problem.** Portuguese running text is about 20–30% longer than English, short labels far more. Give the translator per-string limits, detect overflow automatically, and prefer relocating strings over truncating them.
 9. **Do not disturb the person using the PC.** During tests do not bring the game to the foreground, move the real mouse or go fullscreen. Inject input in the background and capture the screen without taking focus (references/testing.md). If foreground input is unavoidable, ask first.
 10. **Keep test code out of release builds.** Guard it with `#ifdef <PREFIX>_TEST` and build it only with `build.bat test`. Give every PE you ship a VERSIONINFO resource (author, project URL, language 0x0416 for pt-BR or 0x0816 for pt-PT). Test code and missing VERSIONINFO invite antivirus false positives.
 11. **A proxy DLL forwards every export of the real system DLL** (winmm has 192). Generate the list from the real DLL; never hand-pick. A partial list breaks other system DLLs that import from it on users' machines.
 12. **Write scripts containing backslashes with a file-writing tool**, not a shell heredoc, which mangles `\\`, `\n` and `\1`. Keep Windows batch files in CRLF.
 13. **Ask before downloading** fonts, mods, packages or any other external files.
 14. **For games with online features, read the EULA first** (translation, modification, mods, server communication) and make sure data sent to servers stays identical to the English game.
+15. **Write the Portuguese the target culture actually uses.** Brazilian and Portuguese players get their own vocabulary, address forms and conventions. Use grammatical gender naturally, give each character the gender the original gives them, and keep one string per player gender. Do not flatten sentences into neutral wording or adopt inclusive-language forms as a default.
 
 ## Workflow
 
@@ -41,6 +42,7 @@ Details live in references/. Read only what the current stage needs.
 | 3 Encoding, fonts, line breaking, text expansion | [references/encoding-fonts.md](references/encoding-fonts.md) |
 | 4 Translation pipeline, variants, grammar of assembled text | [references/translation.md](references/translation.md) |
 | 4b Bilingual review (meaning, register, glossary) | [references/review.md](references/review.md) |
+| Sourced facts: variants, UI conventions, game terms, locale formats, code pages, subtitles | [references/portuguese-notes.md](references/portuguese-notes.md) |
 | 5 Test harness | [references/testing.md](references/testing.md) |
 | 6–7 Pre-release checklist, bug reports | [references/release.md](references/release.md) |
 | Find cases by engine | [references/title-index.md](references/title-index.md) |
@@ -64,7 +66,7 @@ Details live in references/. Read only what the current stage needs.
    2. File redirection through a proxy DLL
    3. Replacement at load time
    4. Replacement at draw time (hash of the English string → translation)
-2. Choose the byte encoding from what the game's text path and fonts can carry: cp1252/Latin-1 or UTF-8/UTF-16 where supported, CP850 or a custom mapping for DOS fonts (CP437 lacks ã and õ). Freeze any custom mapping in a file.
+2. Choose the byte encoding from what the game's text path and fonts can carry: cp1252/Latin-1 or UTF-8/UTF-16 where supported, a CP860-style custom mapping or CP850 for DOS fonts (CP437 lacks ã, õ and most accented capitals). Freeze any custom mapping in a file.
 3. Plan for longer text: relocate strings out of fixed-size slots, widen boxes where the layout is data-driven, define standard abbreviations.
 
 ### 4. Translation

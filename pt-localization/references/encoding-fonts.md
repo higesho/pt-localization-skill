@@ -6,15 +6,16 @@
 - **Spelling baseline: the 1990 Orthographic Agreement**, for both pt-BR and pt-PT. Differences that remain (facto/fato, receção/recepção, António/Antônio) are vocabulary for translation.md; the character set is the same.
 - **Letters:** á à â ã é ê í ó ô õ ú ç and the capitals Á À Â Ã É Ê Í Ó Ô Õ Ú Ç. That is 24 glyphs beyond ASCII; plan for all of them, including the capitals.
 - **ü:** removed from Brazilian spelling by the Agreement (pt-PT dropped it long before). Needed only for foreign names (Müller) or when reproducing old texts on purpose; note it, but do not budget a slot unless the script uses it.
-- **Symbols:** ª º (ordinals, nº), quotation marks (pt-BR usually “ ”; pt-PT often « », with “ ” as the inner pair), em dash — for dialogue and asides, ellipsis … (or three dots if the font lacks it). Straight ASCII quotes and hyphens are acceptable fallbacks; decide once per title and record it in the glossary.
+- **Symbols:** ª º (ordinals, nº), quotation marks (pt-BR “ ” with ‘ ’ inside; pt-PT print norm and CLDR « » → “ ” → ‘ ’, while Netflix PT uses " " / ' ' and Microsoft PT “ ”), em dash — for dialogue and asides, ellipsis … (or three dots if the font lacks it). Straight ASCII quotes and hyphens are acceptable fallbacks; decide once per title and record it in the glossary.
 - **Scan the whole translation** (including strings that live in the exe) for every character outside the planned set, and fail the build on any miss. A single unplanned character shows up as a blank or a garbled glyph (LEGO SW).
 
 ## Choosing the byte encoding
 - **Start from what the game's text path and font actually support**, not from what the OS supports. Dump the font and test one string with each candidate letter before writing anything.
 - **UTF-8 / UTF-16 engines** (Unity, Unreal, Infinity EE, Electron, most modern code): the encoding is solved; only glyphs may be missing from the atlas.
 - **Windows cp1252 / Latin-1 games:** every Portuguese letter fits. Latin-1 lacks “ ” — … (they sit in cp1252's 0x80–0x9F), so check which one the code really uses.
-- **DOS games and CP437:** CP437 has á é í ó ú â ê ô à ç (plus É Ç ü ª º « ») but lacks ã õ Ã Õ and most accented capitals (Á Â À Ê Í Ó Ô Ú). Options:
-  - CP850 covers every Portuguese letter, but it moves box-drawing glyphs in 0xB5–0xFF. It only matters for the VGA text-mode font; graphics-mode games draw from their own font table, whose layout is the real encoding.
+- **DOS games and CP437:** CP437 has á é í ó ú â ê ô à ç (plus É Ç ü ª º « ») but lacks 12 letters: ã õ and every accented capital except É and Ç (Á À Â Ã Ê Í Ó Ô Õ Ú). Options:
+  - CP860 (DOS Portuguese) has all 24 letters, keeps every CP437 box-drawing glyph and keeps the common lowercase accents at their CP437 bytes. The new letters sit at 84 ã, 94 õ, 8E Ã, 99 Õ, 86 Á, 8F Â, 91 À, 89 Ê, 8B Í, 9F Ó, 8C Ô, 96 Ú. It is the natural custom mapping for a CP437-derived font. (MS-DOS paired 860 with Portugal; Brazil ran 850 or 437.)
+  - CP850 covers every Portuguese letter, but it replaces some box-drawing and the Greek/math glyphs in 0xB5–0xFF. It only matters for the VGA text-mode font; graphics-mode games draw from their own font table, whose layout is the real encoding.
   - A custom mapping is usually simpler (next point).
 - **Custom mapping into free slots** when the font is ASCII-only or the high half is taken:
   - Exclude every code the engine treats specially: string terminators, color and hotkey markers, format characters (`%`, `^`, `@`, `~`), 0xFF and other sentinels (Ultima V lost an NPC action code that was written as 0xFF), codes that skip the following byte (MOO2's 0x1F), tile and rune codes that share the range (Ultima II, Ultima V).
@@ -60,23 +61,25 @@
 - **Baselines:** Scaleform places the baseline at hhea ascent; without adjusting ascent/descent, descenders and the cedilla were clipped (HoMM6).
 
 ## Text expansion and layout
-- **Portuguese runs 20–35% longer than English**, more in short UI labels. This, not encoding, is the main layout problem.
+- **Portuguese running text is about 20–30% longer than English**, much more in short UI labels (IBM: +100–200% up to 10 characters). This, not encoding, is the main layout problem.
 - **Detect overflow, don't guess:** log each drawn string with its box width, list the overflows, then check them at full size in screenshots.
 - **Fixes, roughly in order:** rephrase shorter (with the translator), allow an extra line, widen the box when the layout is data-driven, condense the font or reduce letter spacing, shrink the em until it fits and clip to the window so nothing disappears (Arcanum).
 - **Two wrap functions:** if one measures the box and another draws, patch both, or the last line gets cut (Al-Qadim).
 - **Changing line height** means fixing everything positioned from it, such as button y coordinates (EoB1).
-- **Standard abbreviations** for tight fields: Nív. (Nível), Pts. (Pontos), Atq. (Ataque), Def. (Defesa), PV / PM (pontos de vida / de magia), Exp., Máx., Mín., Qtd. Keep each abbreviation in the glossary and use it everywhere, so the same word is never abbreviated two ways.
-- **Concatenated strings:** templates like "%s %s %s" assume English word order and no gender. Reorder (adjective after noun: "Espada Longa"), or rewrite to avoid agreement ("%s: morto" style) when the parts can be either gender (Beyond Divinity, Divine Divinity, SpellForce 2).
+- **Abbreviations** for tight fields: Nív. (Nível), Máx., Mín., Qtd., and as house choices Pts., Atq., Def. Hit/magic points: PV / PM or the English HP / MP (common in pt-BR games); experience: XP (not Exp.; PE is a D&D coin). Abbreviations keep their accents (MS-BR). Keep each abbreviation in the glossary and use it everywhere, so the same word is never abbreviated two ways.
+- **Concatenated strings:** templates like "%s %s %s" assume English word order and no gender. Reorder (adjective after noun: "Espada Longa") and give the parts gender/number tags so the template can agree (Beyond Divinity, Divine Divinity, SpellForce 2; see translation.md).
 
 ## Line breaking
 - **Space-based wrapping usually just works.** No kinsoku rules and no inserted break spaces are needed.
-- **Hyphens:** compounds and enclitic pronouns (guarda-chuva, dá-lo, encontrá-lo-ás) contain hyphens. Portuguese convention repeats the hyphen at the start of the next line when breaking there (guarda- / -chuva). Most engines don't do that, so the safest choice is to not break at hyphens at all; patch the wrap if it treats `-` as a break point.
+- **Hyphens:** compounds and enclitic pronouns (guarda-chuva, dá-lo, encontrá-lo-ás) contain hyphens. The 1990 Agreement (Base XX 6.º) repeats the hyphen at the start of the next line when breaking there (guarda- / -chuva). Most engines don't do that, so the safest choice is to not break at hyphens at all; patch the wrap if it treats `-` as a break point.
 - **Non-breaking spaces** (before units, after short words like "o", "a", "e") are optional polish; use U+00A0 or the engine's own glue character only if the font and wrap handle it.
 - **Bytes vs characters:** wraps that count bytes break UTF-8 lines early (each accented letter counts as 2) and can split a character in half. Patch the count, or measure in pixels.
 - **Hard line breaks:** some engines stop auto-wrapping when a string contains `\r\n` (LEGO); keep the original newline convention.
 
 ## Numbers, dates, ordinals
 - **Only if the engine formats them itself; otherwise leave the game's output alone.**
-- Decimal comma in both variants. Thousands separator: dot in pt-BR (1.234,5); space (official) or dot in pt-PT (1 234,5). A space separator must be non-breaking.
-- Ordinals: 1º / 1ª in pt-BR, 1.º / 1.ª in pt-PT.
-- Dates: D/M/Y in both (03/04/1999 is 3 April). Month and weekday names are lowercase.
+- Decimal comma in both variants. Thousands separator: dot in pt-BR (1.234,5). pt-PT uses a no-break space (U+00A0) and never a dot, and does not group four-digit numbers: 1234,5 but 12 345,5 (CLDR minimumGroupingDigits 2).
+- Currency: R$ 1.234,56 (pt-BR), 1234,56 € (pt-PT), with a no-break space. Percent: 50% with no space in both (CLDR; the EU code writes "15 %").
+- Units: pt-BR subtitles write 5km, 1h; pt-PT 6 km, 5 °C. Times: 18:30, or "18h30" in pt-PT prose.
+- Ordinals: 1º / 1ª in pt-BR (the period is considered obsolete), 1.º / 1.ª and n.º in pt-PT (convention and legislation, not Agreement text).
+- Dates: D/M/Y in both (03/04/1999 is 3 April); CLDR short date dd/MM/y (BR), dd/MM/yy (PT). Month and weekday names are lowercase (Agreement Base XIX).

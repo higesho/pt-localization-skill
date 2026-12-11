@@ -23,7 +23,7 @@ One error in the character sheet or glossary spreads to many lines and names, so
 - **Record per character:** gender (write "unknown" explicitly), how they address the player (tu / você / o senhor / vós), own formality, quirks. No gendered self-agreement and no coarse slang or vós for a character without evidence.
 - **Do not group characters by English name alone.** Use "file (town) + name"; different people share names.
   - Examples: mayors of different towns, multiple ghosts or statues, a merchant and a mayor with one name.
-  - One speaker code may be shared by many townsfolk; those lines get neutral register and gender-neutral wording.
+  - One speaker code may be shared by many townsfolk. Split the code by file or town where possible; otherwise write for the speakers who actually use the line and list the exceptions for hand fixes.
 
 ### Glossary and names
 - **Decide short words from kind, definition source and usage.** A name plus one example is not enough.
@@ -82,12 +82,13 @@ Three kinds; one job = 1,000–2,000 lines (~400 units).
 - State in the release notes that the text was checked against the source, and the main error types.
 
 ## Mechanical flags for Portuguese (`Note:` lines and post-checks)
-- **Variant lint, pt-PT words in pt-BR text:** ecrã, ficheiro, utilizador, equipa, telemóvel, comboio, autocarro, facto, contacto, receção, género, António, rapariga; "estar a + infinitive" (`\b(estou|estás|está|estamos|estão|estava)\s+a\s+\w+[aei]r\b`); tu-verb forms (tens, estás, podes, queres, és) where the sheet says você. "rato" only in UI strings (it is also the animal).
-- **Variant lint, pt-BR words in pt-PT text:** tela, arquivo, usuário, time (team), celular, trem, ônibus, fato (fact), contato, recepção, gênero, econômico, Antônio, Configurações; gerund after estar (`\b(estou|está|estão|estava)\s+\w+ndo\b`); sentence-initial clitic (`^(Me|Te|Se|Lhe)\s`); você in direct address where the sheet says tu or o senhor.
-- **Spanish contamination:** standalone y, pero, muy, ñ, ¿ ¡, también, usted, hechizo, ahora, "el"/"los" as articles, -ción. Skip tokens and variables (y as a coordinate).
-- **False-friend pairs** (EN word → PT word in the same unit): actually/atualmente, eventually/eventualmente, pretend/pretend-, library/livraria, realize/realiz-, push/pux-, parents/parentes, sensible/sensível.
-- **Missing accents:** voce, nao, entao, tambem, possivel, -cao, -coes, -ao for -ão. Many hits mean an ASCII fallback in the encoding or font step; fix the pipeline, not the lines.
-- **Agreement vs sheet:** female speaker with masculine self-agreement ("Obrigado", "Estou cansado", "Sou grato") or the reverse; tu and você in one speaker's lines; %s followed by a gendered adjective or preceded by a fused article (do/da/no/na %s).
+- **Variant lint, pt-PT words in pt-BR text:** ecrã, ficheiro, utilizador, equipa (noun only: "equipa" is also the verb equipar in pt-BR, common in RPGs), telemóvel, comboio, autocarro, facto, contacto, receção, género, António, rapariga; "estar a + infinitive" (`\b(estou|estás|está|estamos|estão|estava|estavam|ando|anda|fica)\s+a\s+\w+[aei]r\b`); tu-verb forms (tens, estás, podes, queres, és) where the sheet says você. "rato" only in UI strings (it is also the animal).
+- **Variant lint, pt-BR words in pt-PT text:** tela (but "tela" = painting canvas in pt-PT), arquivo, usuário, time (team), celular, trem, ônibus, fato (fact; "fato" = suit in pt-PT), contato, recepção, gênero, econômico, Antônio, Configurações; gerund after estar/andar/ficar (`\b(estou|estás|está|estamos|estão|estava|estavam|anda|fica)\s+\w+ndo\b`, minus quando/mundo/segundo/fundo; an adverbial gerund such as "Abrindo a porta, viu…" is correct in pt-PT); sentence-initial clitic (`^(Me|Te|Lhe|Nos|Vos)\s`: "Se" is excluded because it is usually "if"); você in direct address where the sheet says tu or o senhor.
+- **Spanish contamination:** standalone y, pero, muy, ñ, ¿ ¡, también, usted, hechizo, ahora, "el"/"los" as articles (not after a hyphen: fazê-los, El-Rei), -ción. Skip tokens and variables (y as a coordinate).
+- **False-friend pairs** (EN word → PT word in the same unit): actually/atualmente, eventually/eventualmente, pretend/pretend-, library/livraria, realize/realiz- (review only: "realizar um sonho" is fine), push/pux-, parents/parentes, sensible/sensível.
+- **Missing accents:** voce, nao, entao, tambem, possivel, -cao, -coes, -ao for -ão (excluding the contraction ao/aos). Many hits mean an ASCII fallback in the encoding or font step; fix the pipeline, not the lines.
+- **Agreement vs sheet:** female speaker with masculine self-agreement ("Obrigado", "Estou cansado", "Sou grato") or the reverse; tu and você in one speaker's lines; %s followed by a gendered adjective or preceded by a fused article (do/da/dos/das/no/na/nos/nas/ao/aos/à/às/pelo/pela/num/numa/dum/duma %s).
+- **Spelling standard:** if the style sheet chose post-1990 spelling, flag pre-Agreement forms: pt-PT acção, óptimo, actual, direcção; pt-BR idéia, vôo, freqüente. Some Portuguese publishers still reject the Agreement, so record which spelling the title uses.
 - **Length and abbreviations:** same abbreviation for the same term everywhere (FOR, not FRÇ in one screen); counts of each spelling variant of a name or term.
 
 ## What to put in the reviewer instructions
@@ -102,7 +103,7 @@ Three kinds; one job = 1,000–2,000 lines (~400 units).
   - **False friends**, and **"it" given the English gender** instead of the Portuguese noun's (a espada → ela).
   - **Omitted sentences and additions** not in the source.
   - **Speaker swaps:** player-side lines translated as NPC lines.
-- Register: the sheet is the authority, narration's he/she overrides it. Party lines are concise and gender-neutral unless a gender token exists. Narration does not address the party in a register that contradicts the style sheet.
+- Register: the sheet is the authority, narration's he/she overrides it. Party lines follow the player character's gender through a gender token (add one in the patch if the engine lacks it). Narration does not address the party in a register that contradicts the style sheet.
 - Before applying a sheet entry to a same-named character, confirm identity from the introduction or location.
 - Respect length limits and token rules. When fixing register, fix every pronoun, verb form, possessive and clitic in the line (tu tens / teu / te ↔ você tem / seu / o, lhe).
 - Do not "fix" forms that are correct in the target variant (gravar, ecrã in pt-PT; salvar, tela in pt-BR).

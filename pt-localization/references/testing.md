@@ -71,7 +71,7 @@
 - **No logging in the release build.** In release builds, drive tests with a fixed number of key presses.
 
 ### Portuguese checks on drawn text
-Portuguese uses single-byte accented Latin letters (á à â ã é ê í ó ô õ ú ç and their capitals) and runs 20–35% longer than English. Extend the drawn-log comparison to catch:
+Portuguese uses single-byte accented Latin letters (á à â ã é ê í ó ô õ ú ç and their capitals) and runs ~20–30% longer than English (short labels more). Extend the drawn-log comparison to catch:
 - **Lost or garbled accents.** Normalize both sides to NFC and compare character by character, not just string by string. Flag:
   - a dropped diacritic (ã drawn as a, ç as c);
   - a replacement glyph (?, a box, a blank, or a stray symbol);

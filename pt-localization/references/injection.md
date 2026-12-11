@@ -2,7 +2,7 @@
 
 Titles in parentheses are games where the technique was used in Japanese localization work; the techniques transfer to Portuguese.
 
-Portuguese text is typically 20-35% longer than the English source. Any method that must fit the translation into the original byte count (in-place replacement, fixed-size buffers, fixed-length table entries) will overflow far more often than it did for Japanese, which was usually shorter than English. Prefer methods that let the text grow.
+Portuguese text is typically 20–30% longer than the English source in running text, and far longer in short labels. Any method that must fit the translation into the original byte count (in-place replacement, fixed-size buffers, fixed-length table entries) will overflow far more often than it did for Japanese, which was usually shorter than English. Prefer methods that let the text grow.
 
 ## Order of preference
 1. **Override without a DLL** (first choice). Use an override path the game already reads.

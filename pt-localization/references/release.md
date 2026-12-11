@@ -106,4 +106,4 @@ Distribution itself (hosting, release pages, announcements) is out of scope here
 | Antivirus false positive | Test code, RWX, raw English strings | Clean build, VERSIONINFO, translation in external files, scan locally before release |
 | Some text still English | Extraction gap (wrong column, misjudged tag, mod package) | Validate column layout, list skipped kinds, scan every package |
 | Garbled text after a movie | GL context recreated | Separate texture-name ranges, rebuild on width check |
-| Text does not fit / disappears | Overflow of a fixed rectangle (Portuguese is 20–35% longer) | Shrink, clip, abbreviate, overflow log |
+| Text does not fit / disappears | Overflow of a fixed rectangle (Portuguese is ~20–30% longer, short labels more) | Shrink, clip, abbreviate, overflow log |

@@ -16,6 +16,7 @@ It is derived from [jp-localization-skill](https://github.com/higesho/jp-localiz
 | `references/encoding-fonts.md` | Accented character sets and code pages, adding glyphs to game fonts, what the game's own text code breaks, text expansion and layout, line breaking, numbers |
 | `references/translation.md` | Extract → parallel LLM translation → merge → normalization pipeline, pt-BR vs pt-PT, register, grammar of assembled text, strings that must not be translated, LLM pitfalls, check scripts, transcription |
 | `references/review.md` | Bilingual review after translation: line-by-line comparison, character sheets and glossary errors, agreement and variant checks, what not to apply |
+| `references/portuguese-notes.md` | Sourced facts: pt-BR/pt-PT differences, Microsoft/Netflix style rules, game and D&D terms, CLDR formats, code pages, keyboards |
 | `references/testing.md` | Background input injection, screen capture, drawn-text logs and automatic comparison, common traps, cleanup |
 | `references/release.md` | Pre-release checklist, package contents, handling bug reports, recurrence-prevention table |
 | `references/title-index.md` | Index of cases by engine and technique |
