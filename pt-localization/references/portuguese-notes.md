@@ -4,6 +4,8 @@ Facts the other files rely on, with their sources. Where sources disagree, both 
 
 **Policy: follow the target culture.** Write the Portuguese a Brazilian or Portuguese player expects: grammatical gender, the speaker's own forms, the address forms of the setting. Inclusive-language guidance in vendor style guides (rewording to avoid gender, slash forms, neopronouns) is not adopted as a default; characters keep the gender the original gives them, and player-gender lines get one string per gender.
 
+**Corporate style guides are not the culture.** MS-* and NF-* describe Microsoft's and Netflix's house styles. Real usage can differ: Microsoft's pt-PT software style avoids tu, while pt-PT games and PlayStation address the player with tu. The default is what speakers actually read and write: games published in Brazil or Portugal, platform UIs, books and comics, player communities, dictionaries and language bodies. Corporate rules are listed below as such; use them where they match real usage or when the game itself is software-like UI.
+
 ## Sources
 | Short | Source |
 |---|---|
