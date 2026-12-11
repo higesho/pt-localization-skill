@@ -1,39 +1,40 @@
-# jp-localization — ゲーム日本語化パッチ作成スキル
+# pt-localization — Portuguese game localization patch skill
 
-英語の PC ゲームを日本語化するパッチを作るための手順書です。Claude 用のスキル形式（`SKILL.md` と参照ファイル）で書いてあります。
+A guide for building Portuguese translation patches for English PC games, written as a Claude skill (`SKILL.md` plus reference files). It covers Brazilian Portuguese (pt-BR) and European Portuguese (pt-PT) equally.
 
-DOS/DOSBox の作品から、Windows ネイティブの作品、Unity・Unreal・Infinity Engine EE・Electron などの新しめのエンジンまで、約 100 本の日本語化で得た手法・判断・落とし穴をまとめました。
+It is derived from [jp-localization-skill](https://github.com/higesho/jp-localization-skill), which collects the techniques, decisions and pitfalls from localizing about 100 English PC games into Japanese, from DOS/DOSBox titles to native Windows games and newer engines (Unity, Unreal, Infinity Engine EE, Electron and others). The engine-level parts (finding text, injection, test harnesses, release checks) carry over directly. Encoding, fonts, layout and grammar have been rewritten for Portuguese: accented characters, 20–35% text expansion, gender/number agreement and contractions in runtime-assembled text, pt-BR/pt-PT differences, and register (tu/você).
 
-*A Claude skill (written in Japanese) for building Japanese fan-translation patches for English PC games: engine identification, injection methods, encodings/fonts/line breaking, LLM-assisted translation pipelines, test harnesses, pre-release checks and bug-report handling.*
+*Um guia (em inglês, com exemplos em português) para criar patches de tradução para português, do Brasil e de Portugal, de jogos de PC em inglês.*
 
-## 内容
+## Contents
 
-| ファイル | 内容 |
+| File | What it covers |
 |---|---|
-| `jp-localization/SKILL.md` | 守ること、作業全体の流れ |
-| `references/investigation.md` | 実行形式とエンジンの特定、テキストとフォントの所在、DOSBox のビルド差、SteamStub、版の違い、コピーガード |
-| `references/injection.md` | 注入方式の優先順位、proxy DLL の選び方、文字列の再配置、リソースの再構築、エンジン別のランタイムフック、ムービー字幕 |
-| `references/encoding-fonts.md` | 文字コードの選び方、ゲーム側の文字処理が壊す箇所、グリフの供給、自由フォント、高解像度オーバーレイ、字送り、改行と禁則 |
-| `references/translation.md` | 抽出から並列翻訳、統合、表記統一までのパイプライン、訳してはいけない文字列、LLM 翻訳の落とし穴、検査スクリプト、音声の書き起こし |
-| `references/review.md` | 翻訳後の対訳チェック：原文と一文ずつ突き合わせる見直し、人物表（口調表）と用語集の誤りの元と防ぎ方、担当への指示、取り込まない直し |
-| `references/testing.md` | フォーカスを奪わない入力の注入、画面の取得、描画文字ログによる自動照合、よくあるハマり、後始末 |
-| `references/release.md` | 配布前チェックリスト、配布物の中身、不具合報告への対応と再発防止表 |
-| `references/title-index.md` | エンジン・方式からタイトルを引く事例索引 |
+| `pt-localization/SKILL.md` | Rules and the overall workflow |
+| `references/investigation.md` | Identifying executable formats and engines, finding text and fonts, DOSBox build differences, SteamStub, editions, copy protection |
+| `references/injection.md` | Injection methods in order of preference, choosing a proxy DLL, string relocation, rebuilding resources, engine-specific runtime hooks, movie subtitles |
+| `references/encoding-fonts.md` | Accented character sets and code pages, adding glyphs to game fonts, what the game's own text code breaks, text expansion and layout, line breaking, numbers |
+| `references/translation.md` | Extract → parallel LLM translation → merge → normalization pipeline, pt-BR vs pt-PT, register, grammar of assembled text, strings that must not be translated, LLM pitfalls, check scripts, transcription |
+| `references/review.md` | Bilingual review after translation: line-by-line comparison, character sheets and glossary errors, agreement and variant checks, what not to apply |
+| `references/testing.md` | Background input injection, screen capture, drawn-text logs and automatic comparison, common traps, cleanup |
+| `references/release.md` | Pre-release checklist, package contents, handling bug reports, recurrence-prevention table |
+| `references/title-index.md` | Index of cases by engine and technique |
 
-（`references/` は `jp-localization/references/` のことです。）
+(`references/` means `pt-localization/references/`.)
 
-## 使い方
+## Usage
 
-- **Claude Code**：`jp-localization` フォルダを `~/.claude/skills/` か、プロジェクトの `.claude/skills/` に置きます。「〇〇を日本語化して」のような依頼をすると、Claude がこのスキルを読み込みます。
-- **Claude アプリ（claude.ai など）**：`jp-localization` フォルダを zip にまとめ、スキルのアップロード機能で追加します。
-- 人が読む手順書としてもそのまま使えます。
+- **Claude Code**: put the `pt-localization` folder in `~/.claude/skills/` or in a project's `.claude/skills/`. Claude loads it for requests such as "translate this game into Portuguese".
+- **Claude apps (claude.ai etc.)**: zip the `pt-localization` folder and add it with the skill upload feature.
+- It also works as a plain manual for people.
 
-## 注意
+## Notes
 
-- 書いてある内容は、特定の作品・版・環境で確かめた経験則です。別の作品にそのまま当てはまるとは限らないので、必ず実機で確かめてください。
-- パッチを作ったり配布したりするときは、各ゲームの利用規約（EULA）と著作権を守ってください。配布物には原作のプログラムやデータを含めず、フォントはライセンスが許すものだけを使ってください。オンライン要素のある作品では、特に注意が必要です。
-- スクリプト名やフォルダ名（`extract.py`、`win.py`、`_jp/` など）は、作業での呼び名の例です。このリポジトリにツール本体は入っていません。
+- The cases cited in the references come from Japanese localization work. The engine techniques transfer, but always verify on the actual game and edition.
+- Respect each game's EULA and copyright when making and distributing patches. Do not ship the original program or data, and use only fonts whose license allows it. Be especially careful with games that have online features.
+- Respect the licenses of existing community translations; use them for reference only unless you have permission.
+- Script and folder names (`extract.py`, `win.py`, `_pt/` etc.) are working names from the original projects. This repository contains no tools.
 
-## ライセンス
+## License
 
-[CC0 1.0 Universal](LICENSE)：自由に使い、改変し、再配布できます。
+[CC0 1.0 Universal](LICENSE): free to use, modify and redistribute.
